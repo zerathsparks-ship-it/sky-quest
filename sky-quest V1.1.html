@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sky Quest · Jon's Photo RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1014; --bg2:#12161F; --card:#171C26; --card2:#1D232F;
+    --line:#2A323F; --line2:#363f4e;
+    --amber:#ECB44C; --amber-soft:#f0c468; --amber-dim:#6f5526;
+    --slate:#7E8A9C; --sky:#5C8FCB;
+    --ink:#EDEFF3; --ink2:#A4ADBA; --ink3:#6C7686;
+    --good:#79C99A; --good-dim:#243a30;
+    --boss:#C97B7B; --boss-dim:#3a2424;
+    --fd:'Space Grotesk', sans-serif;
+    --fb:'IBM Plex Sans', sans-serif;
+    --fm:'IBM Plex Mono', monospace;
+    --maxw:760px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--fb); line-height:1.6; font-size:16px; -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(120% 70% at 85% -5%, rgba(92,143,203,.10), transparent 55%),
+      radial-gradient(90% 60% at -10% 3%, rgba(236,180,76,.07), transparent 50%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 18px 90px;}
+  .eyebrow{font-family:var(--fm); font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--amber); margin:0;}
+  h1{font-family:var(--fd); font-weight:700; letter-spacing:-.015em; line-height:1.02; margin:.25em 0 .15em; font-size:clamp(34px,9vw,54px);}
+  h2{font-family:var(--fd); font-weight:600; letter-spacing:-.01em; font-size:clamp(19px,5vw,25px); margin:0 0 .25em;}
+  p{margin:.5em 0;}
+  header.hero{padding:38px 0 4px;}
+  .lede{font-size:clamp(14.5px,3.5vw,17px); color:var(--ink2); max-width:50ch;}
+
+  section.block{margin-top:42px; scroll-margin-top:14px;}
+  .kicker{font-family:var(--fm); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink3); margin:0 0 10px; display:flex; align-items:center; gap:10px;}
+  .kicker .ln{height:1px; background:var(--line); flex:1;}
+
+  /* ===== RANK MEDALLION (signature) ===== */
+  .rank{
+    margin-top:18px; background:linear-gradient(160deg,#181d28,#10131b);
+    border:1px solid var(--amber-dim); border-radius:18px; padding:22px 20px;
+    display:flex; gap:20px; align-items:center; position:relative; overflow:hidden; flex-wrap:wrap;
+  }
+  .rank::before{content:""; position:absolute; inset:0; background:radial-gradient(60% 80% at 100% 0%, rgba(236,180,76,.12), transparent 60%); pointer-events:none;}
+  .ringwrap{position:relative; width:132px; height:132px; flex:none;}
+  .ringwrap svg{width:132px; height:132px; transform:rotate(-90deg);}
+  .ringwrap .track{fill:none; stroke:var(--bg2); stroke-width:9;}
+  .ringwrap .prog{fill:none; stroke:var(--amber); stroke-width:9; stroke-linecap:round;
+    filter:drop-shadow(0 0 6px rgba(236,180,76,.55)); transition:stroke-dashoffset .6s cubic-bezier(.22,1,.36,1);}
+  .ringcenter{position:absolute; inset:0; display:grid; place-items:center; text-align:center;}
+  .ringcenter .lv{font-family:var(--fd); font-weight:700; font-size:34px; line-height:1; color:var(--ink);}
+  .ringcenter .lvlab{font-family:var(--fm); font-size:9.5px; letter-spacing:.18em; color:var(--ink3); text-transform:uppercase; margin-top:3px;}
+  .rankinfo{flex:1; min-width:200px;}
+  .rtitle{font-family:var(--fd); font-weight:700; font-size:clamp(21px,5.6vw,28px); letter-spacing:-.01em; color:var(--amber);}
+  .rsub{font-family:var(--fm); font-size:12px; color:var(--ink2); margin-top:3px;}
+  .rsub b{color:var(--ink);}
+  .statline{display:flex; gap:10px; margin-top:13px; flex-wrap:wrap;}
+  .stat{background:var(--bg2); border:1px solid var(--line); border-radius:10px; padding:8px 12px; font-family:var(--fm); font-size:12px; color:var(--ink2);}
+  .stat b{color:var(--amber); font-size:14px;}
+  .stat.flame b{color:#f0915c;}
+  .levelup{
+    margin-top:14px; width:100%; background:var(--good-dim); border:1px solid #2f5743; color:var(--good);
+    font-family:var(--fm); font-size:12.5px; padding:10px 13px; border-radius:10px; display:none; align-items:center; gap:8px;
+  }
+  .levelup.show{display:flex; animation:pop .4s ease;}
+  @keyframes pop{0%{transform:scale(.96); opacity:0;}100%{transform:scale(1); opacity:1;}}
+
+  /* ===== QUESTS ===== */
+  .quest{
+    background:var(--card); border:1px solid var(--line); border-radius:13px; padding:14px 15px;
+    display:flex; gap:13px; align-items:center; margin-top:10px; position:relative; overflow:hidden;
+  }
+  .quest .ic{font-size:21px; flex:none; width:34px; text-align:center;}
+  .quest .qt{flex:1; min-width:0;}
+  .quest .qname{font-family:var(--fd); font-weight:600; font-size:14.5px;}
+  .quest .qdesc{font-size:12.5px; color:var(--ink2); margin-top:1px;}
+  .quest .xp{font-family:var(--fm); font-size:11px; color:var(--amber); white-space:nowrap;}
+  .qbtn{
+    appearance:none; flex:none; cursor:pointer; font-family:var(--fm); font-size:12px; font-weight:500;
+    border-radius:9px; padding:9px 13px; border:1px solid var(--line2); background:var(--card2); color:var(--ink);
+    transition:.15s; min-width:76px;
+  }
+  .qbtn:hover{border-color:var(--amber); color:var(--amber-soft);}
+  .qbtn:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+  .qbtn.done{background:var(--good-dim); border-color:#2f5743; color:var(--good); cursor:default;}
+  .quest.boss{border-color:#5a3535; background:linear-gradient(160deg,#1d1720,#141019);}
+  .quest.boss .xp{color:var(--boss);}
+  .quest.boss .qbtn:hover{border-color:var(--boss); color:#e0a3a3;}
+  .fly{
+    position:absolute; right:16px; top:8px; font-family:var(--fm); font-weight:600; font-size:14px; color:var(--amber);
+    pointer-events:none; animation:flyup 1s ease forwards; text-shadow:0 0 10px rgba(236,180,76,.6);
+  }
+  @keyframes flyup{0%{opacity:0; transform:translateY(8px);}25%{opacity:1;}100%{opacity:0; transform:translateY(-26px);}}
+  .sectionnote{font-family:var(--fm); font-size:11.5px; color:var(--ink3); margin-top:8px;}
+
+  /* ===== BADGES ===== */
+  .badges{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; margin-top:4px;}
+  .badge{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:13px; text-align:center; transition:.2s;}
+  .badge .bic{font-size:26px; filter:grayscale(1); opacity:.35; transition:.3s;}
+  .badge .bn{font-family:var(--fd); font-weight:600; font-size:13px; margin-top:7px; color:var(--ink3);}
+  .badge .bd{font-family:var(--fm); font-size:10px; color:var(--ink3); margin-top:2px; letter-spacing:.03em;}
+  .badge.won{border-color:var(--amber-dim); background:linear-gradient(160deg,#1c1a14,#14120d);}
+  .badge.won .bic{filter:none; opacity:1;}
+  .badge.won .bn{color:var(--amber-soft);}
+  .badge.won .bd{color:var(--ink2);}
+
+  /* ===== LOG ===== */
+  .notes textarea{width:100%; min-height:100px; resize:vertical; background:var(--bg2); border:1px solid var(--line); border-radius:12px; padding:14px; color:var(--ink); font-family:var(--fb); font-size:14.5px; line-height:1.6; margin-top:6px;}
+  .notes textarea:focus{outline:2px solid var(--amber-dim); outline-offset:1px; border-color:var(--amber-dim);}
+  .saved{font-family:var(--fm); font-size:11px; color:var(--ink3); margin-top:7px; height:14px; transition:opacity .3s;}
+
+  .note{border-left:3px solid var(--amber); background:linear-gradient(90deg, rgba(236,180,76,.07), transparent 80%); padding:12px 15px; border-radius:0 11px 11px 0; margin-top:14px; font-size:13.5px; color:var(--ink2);}
+  .note b{color:var(--ink);}
+
+  footer{margin-top:52px; padding-top:20px; border-top:1px solid var(--line); display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center;}
+  footer p{font-family:var(--fm); font-size:11.5px; color:var(--ink3); margin:0; max-width:44ch; line-height:1.6;}
+  .resetall{appearance:none; background:transparent; border:1px solid var(--line); color:var(--ink3); font-family:var(--fm); font-size:11px; padding:7px 13px; border-radius:8px; cursor:pointer;}
+  .resetall:hover{border-color:var(--slate); color:var(--ink2);}
+
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Galaxy S25 Ultra · Photo RPG</p>
+    <h1>Sky Quest</h1>
+    <p class="lede">Your hobby, as a game. Complete quests when you actually do them in real life, earn XP, level up from Lens Wiper to Cloud Whisperer. Progress saves on this device.</p>
+
+    <div class="rank">
+      <div class="ringwrap" aria-hidden="true">
+        <svg viewBox="0 0 132 132">
+          <circle class="track" cx="66" cy="66" r="57"/>
+          <circle class="prog" id="ring" cx="66" cy="66" r="57"/>
+        </svg>
+        <div class="ringcenter"><div><div class="lv" id="lvNum">1</div><div class="lvlab">Level</div></div></div>
+      </div>
+      <div class="rankinfo">
+        <div class="rtitle" id="lvTitle">Lens Wiper</div>
+        <div class="rsub" id="lvNext"><b>0 XP</b> · 50 to next rank</div>
+        <div class="statline">
+          <span class="stat">Total XP <b id="xpTotal">0</b></span>
+          <span class="stat flame">Streak <b id="streak">0</b> 🔥</span>
+          <span class="stat">Quests done <b id="qCount">0</b></span>
+        </div>
+        <div class="levelup" id="levelupBanner">▲ <span id="levelupText">Level up!</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- DAILY -->
+  <section class="block">
+    <p class="kicker">Daily rituals · once per day <span class="ln"></span></p>
+    <div id="dailyQuests"></div>
+    <p class="sectionnote">These reset each day — they build the habit. Small XP, big compounding.</p>
+  </section>
+
+  <!-- SKILL -->
+  <section class="block">
+    <p class="kicker">Skill quests · learn by doing <span class="ln"></span></p>
+    <div id="skillQuests"></div>
+  </section>
+
+  <!-- FIELD -->
+  <section class="block">
+    <p class="kicker">Field quests · out in the wild <span class="ln"></span></p>
+    <div id="fieldQuests"></div>
+  </section>
+
+  <!-- BOSS -->
+  <section class="block">
+    <p class="kicker">Boss quests · big XP, real challenge <span class="ln"></span></p>
+    <div id="bossQuests"></div>
+    <p class="sectionnote">Bosses are meant to be occasional. One per week is a strong pace.</p>
+  </section>
+
+  <!-- BADGES -->
+  <section class="block">
+    <p class="kicker">Badges <span class="ln"></span></p>
+    <h2>Your trophy shelf</h2>
+    <div class="badges" id="badgeGrid"></div>
+  </section>
+
+  <!-- LOG -->
+  <section class="block notes">
+    <p class="kicker">Adventure log <span class="ln"></span></p>
+    <h2>Notes from the field</h2>
+    <textarea id="notesArea" placeholder="e.g. 4 Jul — sun behind me + EV −0.5 = the blue finally popped. Golden hour triptych attempt this weekend..."></textarea>
+    <div class="saved" id="savedNote"></div>
+    <div class="note"><b>Playing on WhatsApp:</b> WhatsApp can't run this inside a chat — but you can send this file to friends or club mates there, and it opens in their browser with a fresh save. For yourself: open it in Chrome → menu → <b>Add to Home screen</b>. Now it's an app next to your camera.</div>
+  </section>
+
+  <footer>
+    <p>Sky Quest · progress lives only on this device. Complete quests honestly — the XP is you improving. 🙂</p>
+    <button class="resetall" id="resetAll">Reset game</button>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "s25skyquest:v1";
+  var state = { xp:0, last:{}, counts:{}, streakN:0, streakLast:"", notes:"", lvSeen:1 };
+  var mem = false;
+
+  var LEVELS = [
+    {n:1, t:"Lens Wiper", xp:0},
+    {n:2, t:"Shutter Rookie", xp:50},
+    {n:3, t:"Cloud Spotter", xp:120},
+    {n:4, t:"EV Nudger", xp:210},
+    {n:5, t:"Blue Chaser", xp:320},
+    {n:6, t:"Light Reader", xp:450},
+    {n:7, t:"Frame Composer", xp:600},
+    {n:8, t:"Golden Hunter", xp:780},
+    {n:9, t:"Sky Curator", xp:990},
+    {n:10, t:"Cloud Whisperer", xp:1250}
+  ];
+
+  var QUESTS = {
+    daily: [
+      {id:"d1", ic:"🧼", n:"Wipe the lens", d:"Before your first shot of the day.", xp:5},
+      {id:"d2", ic:"📸", n:"One sky shot", d:"Any sky, any mode. Just shoot.", xp:10},
+      {id:"d3", ic:"⏱️", n:"6-second check", d:"WB · EV · focus · steady — before one shot.", xp:10}
+    ],
+    skill: [
+      {id:"s1", ic:"🌡️", n:"WB Scientist", d:"Same cloud at 4500K, 5500K, 6500K. Compare.", xp:30},
+      {id:"s2", ic:"🌗", n:"EV Bracket", d:"Same sky at EV 0 and −0.7. Keep the richer one.", xp:30},
+      {id:"s3", ic:"🧊", n:"ISO Park", d:"A whole shoot with ISO locked at 50–100.", xp:20},
+      {id:"s4", ic:"🐦", n:"Shutter Play", d:"Something moving at 1/2000, then 1/250. See the difference.", xp:25},
+      {id:"s5", ic:"✂️", n:"Crop, Don't Zoom", d:"Far cloud at 1x 50MP → crop in at home. Sharp?", xp:25}
+    ],
+    field: [
+      {id:"f1", ic:"🔆", n:"Sun At Your Back", d:"Vivid blue attempt — shoot away from the sun.", xp:25},
+      {id:"f2", ic:"⬆️", n:"Look Up", d:"One shot aimed high — the deepest blue lives overhead.", xp:15},
+      {id:"f3", ic:"🌤️", n:"Side-Lit Clouds", d:"Catch clouds lit from the side. Texture city.", xp:25},
+      {id:"f4", ic:"🌇", n:"Golden Hour Hunter", d:"Shoot in the hour before sunset.", xp:30},
+      {id:"f5", ic:"🌆", n:"Blue Hour Bonus", d:"Shoot in the 20 min after sunset.", xp:30},
+      {id:"f6", ic:"🤝", n:"Brace Master", d:"A telephoto shot braced on a railing or ledge.", xp:20}
+    ],
+    boss: [
+      {id:"b1", ic:"🗿", n:"The Triptych", d:"Same scene at noon, golden hour and blue hour — one day.", xp:75},
+      {id:"b2", ic:"🏛️", n:"Club Quest", d:"Visit the Geylang photographic society. Talk to one human.", xp:100},
+      {id:"b3", ic:"🔁", n:"The Reshoot", d:"Recreate your best shot ever — better.", xp:60},
+      {id:"b4", ic:"🗣️", n:"Show & Tell", d:"Get real feedback on one photo from a person.", xp:50}
+    ]
+  };
+
+  var BADGES = [
+    {id:"first", ic:"🌅", n:"First Light", d:"Complete your first quest", test:function(){ return totalCount()>=1; }},
+    {id:"streak3", ic:"🔥", n:"On A Roll", d:"3-day streak", test:function(){ return state.streakN>=3; }},
+    {id:"streak7", ic:"☄️", n:"Unstoppable", d:"7-day streak", test:function(){ return state.streakN>=7; }},
+    {id:"sci", ic:"🔬", n:"Scientist", d:"All 5 skill quests done", test:function(){ return QUESTS.skill.every(function(q){ return (state.counts[q.id]||0)>0; }); }},
+    {id:"ranger", ic:"🧭", n:"Field Ranger", d:"All 6 field quests done", test:function(){ return QUESTS.field.every(function(q){ return (state.counts[q.id]||0)>0; }); }},
+    {id:"boss", ic:"⚔️", n:"Boss Slayer", d:"Beat any boss quest", test:function(){ return QUESTS.boss.some(function(q){ return (state.counts[q.id]||0)>0; }); }},
+    {id:"curator", ic:"🖼️", n:"Sky Curator", d:"15 quests completed", test:function(){ return totalCount()>=15; }},
+    {id:"blue", ic:"💙", n:"Blue Chaser", d:"Reach level 5", test:function(){ return levelFor(state.xp).n>=5; }},
+    {id:"whisper", ic:"☁️", n:"Cloud Whisperer", d:"Reach level 10", test:function(){ return levelFor(state.xp).n>=10; }}
+  ];
+
+  function ymd(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function yesterday(){ var d=new Date(); d.setDate(d.getDate()-1); return ymd(d); }
+  function totalCount(){ var n=0; for(var k in state.counts){ n+=state.counts[k]; } return n; }
+  function levelFor(xp){
+    var cur=LEVELS[0];
+    for(var i=0;i<LEVELS.length;i++){ if(xp>=LEVELS[i].xp) cur=LEVELS[i]; }
+    return cur;
+  }
+  function nextLevel(lv){ var i=LEVELS.findIndex(function(l){return l.n===lv.n;}); return LEVELS[i+1]||null; }
+
+  function load(cb){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){ try{ state=Object.assign(state, JSON.parse(raw)); }catch(e){} }
+    }catch(e){ mem=true; } // storage blocked (e.g. strict private mode)
+    cb();
+  }
+  var saveT;
+  function save(){
+    if(mem) return;
+    clearTimeout(saveT);
+    saveT=setTimeout(function(){
+      try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+    },250);
+  }
+
+  /* ---- render rank ---- */
+  var CIRC = 2*Math.PI*57;
+  var ring=document.getElementById("ring");
+  ring.style.strokeDasharray = CIRC;
+  function renderRank(){
+    var lv = levelFor(state.xp), nx = nextLevel(lv);
+    document.getElementById("lvNum").textContent = lv.n;
+    document.getElementById("lvTitle").textContent = lv.t;
+    var frac = nx ? (state.xp - lv.xp)/(nx.xp - lv.xp) : 1;
+    frac = Math.max(0, Math.min(1, frac));
+    ring.style.strokeDashoffset = CIRC*(1-frac);
+    document.getElementById("lvNext").innerHTML = nx
+      ? "<b>"+state.xp+" XP</b> · "+(nx.xp-state.xp)+" to "+nx.t
+      : "<b>"+state.xp+" XP</b> · max rank — you whisper to clouds now";
+    document.getElementById("xpTotal").textContent = state.xp;
+    document.getElementById("streak").textContent = state.streakN;
+    document.getElementById("qCount").textContent = totalCount();
+  }
+
+  /* ---- render quests ---- */
+  function questRow(q, isBoss){
+    var row=document.createElement("div");
+    row.className="quest"+(isBoss?" boss":"");
+    row.innerHTML='<span class="ic">'+q.ic+'</span>'+
+      '<span class="qt"><span class="qname">'+q.n+'</span> <span class="xp">+'+q.xp+' XP</span>'+
+      '<div class="qdesc">'+q.d+'</div></span>';
+    var btn=document.createElement("button");
+    btn.className="qbtn"; btn.type="button";
+    row.appendChild(btn);
+    function paint(){
+      if(state.last[q.id]===ymd()){ btn.textContent="Done ✓"; btn.classList.add("done"); btn.disabled=true; }
+      else{ btn.textContent="I did it"; btn.classList.remove("done"); btn.disabled=false; }
+    }
+    btn.addEventListener("click", function(){
+      if(state.last[q.id]===ymd()) return;
+      state.last[q.id]=ymd();
+      state.counts[q.id]=(state.counts[q.id]||0)+1;
+      var before=levelFor(state.xp).n;
+      state.xp+=q.xp;
+      // streak
+      if(state.streakLast!==ymd()){
+        state.streakN = (state.streakLast===yesterday()) ? state.streakN+1 : 1;
+        state.streakLast = ymd();
+      }
+      paint(); renderRank(); renderBadges(); save();
+      var fly=document.createElement("span"); fly.className="fly"; fly.textContent="+"+q.xp+" XP";
+      row.appendChild(fly); setTimeout(function(){ fly.remove(); },1050);
+      var after=levelFor(state.xp);
+      if(after.n>before){
+        var b=document.getElementById("levelupBanner");
+        document.getElementById("levelupText").textContent="Level up! You are now "+after.t+" (Lv "+after.n+")";
+        b.classList.add("show");
+        setTimeout(function(){ b.classList.remove("show"); },5000);
+      }
+    });
+    paint();
+    return row;
+  }
+  function renderQuests(){
+    var map={dailyQuests:["daily",false], skillQuests:["skill",false], fieldQuests:["field",false], bossQuests:["boss",true]};
+    for(var elId in map){
+      var host=document.getElementById(elId); host.innerHTML="";
+      QUESTS[map[elId][0]].forEach(function(q){ host.appendChild(questRow(q, map[elId][1])); });
+    }
+  }
+
+  /* ---- badges ---- */
+  function renderBadges(){
+    var g=document.getElementById("badgeGrid"); g.innerHTML="";
+    BADGES.forEach(function(b){
+      var won=b.test();
+      var el=document.createElement("div");
+      el.className="badge"+(won?" won":"");
+      el.innerHTML='<div class="bic">'+b.ic+'</div><div class="bn">'+b.n+'</div><div class="bd">'+b.d+'</div>';
+      g.appendChild(el);
+    });
+  }
+
+  /* ---- notes ---- */
+  var area=document.getElementById("notesArea"), savedNote=document.getElementById("savedNote"), nT;
+  area.addEventListener("input", function(){
+    state.notes=area.value; save();
+    savedNote.textContent="Saving…"; savedNote.style.opacity="1";
+    clearTimeout(nT); nT=setTimeout(function(){ savedNote.textContent="Saved on this device"; setTimeout(function(){ savedNote.style.opacity="0"; },1400); },400);
+  });
+
+  document.getElementById("resetAll").addEventListener("click", function(){
+    if(!confirm("Reset all XP, quests, badges and notes?")) return;
+    state={ xp:0, last:{}, counts:{}, streakN:0, streakLast:"", notes:"", lvSeen:1 };
+    area.value=""; renderQuests(); renderRank(); renderBadges();
+    if(!mem){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  });
+
+  load(function(){
+    if(state.notes) area.value=state.notes;
+    renderQuests(); renderRank(); renderBadges();
+  });
+})();
+</script>
+</body>
+</html>
